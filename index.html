@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BoutiCash Pro - Gestion de Boutique</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: var(--primary); color: #fff; padding: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.2rem; user-select: none; cursor: pointer; }
+    .badge-sub { font-size: 0.75rem; background: var(--accent); padding: 4px 8px; border-radius: 12px; font-weight: bold; }
+    .badge-sub.exp { background: var(--danger); }
+
+    .container { padding: 14px; max-width: 600px; margin: auto; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--card); padding: 14px; border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .stat-card small { color: #64748b; font-size: 0.75rem; display: block; }
+    .stat-card strong { font-size: 1.15rem; color: var(--primary); margin-top: 4px; display: block; }
+    .stat-card.profit strong { color: var(--accent); }
+
+    .card {
+      background: var(--card); padding: 16px; border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 12px 0; font-size: 1rem; color: var(--primary); }
+    input, select, button {
+      width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px;
+      border: 1px solid #cbd5e1; font-size: 0.95rem;
+    }
+    button {
+      background: var(--primary); color: #fff; border: none; font-weight: bold; cursor: pointer;
+    }
+    button.btn-green { background: var(--accent); }
+    button.btn-danger { background: var(--danger); }
+    button:active { opacity: 0.85; }
+
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #e2e8f0;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-info strong { display: block; font-size: 0.95rem; }
+    .item-info small { color: #64748b; font-size: 0.8rem; }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.8rem; margin: 0 0 0 6px; }
+
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      display: flex; border-top: 1px solid #cbd5e1; z-index: 10;
+    }
+    nav button {
+      flex: 1; background: none; color: #64748b; margin: 0; border-radius: 0;
+      padding: 12px 4px; font-size: 0.8rem;
+    }
+    nav button.active { color: var(--primary); border-top: 3px solid var(--accent); font-weight: 700; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Écran de verrouillage Abonnement */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.96); color: #fff;
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      padding: 24px; z-index: 100; text-align: center;
+    }
+    .overlay.show { display: flex; }
+    .box-modal {
+      background: #1e293b; padding: 20px; border-radius: 14px; width: 100%; max-width: 400px;
+      border: 1px solid #334155;
+    }
+    .device-code {
+      background: #0f172a; padding: 10px; border-radius: 8px; font-family: monospace;
+      font-size: 1.2rem; color: #38bdf8; letter-spacing: 2px; margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="appTitle">BoutiCash Pro</h1>
+  <span id="subStatus" class="badge-sub">Essai actif</span>
+</header>
+
+<div class="container">
+  <!-- Tableau de bord -->
+  <div id="tab-dash" class="section active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>Ventes du jour</small>
+        <strong id="statSalesToday">0 FCFA</strong>
+      </div>
+      <div class="stat-card profit">
+        <small>Bénéfice du jour</small>
+        <strong id="statProfitToday">0 FCFA</strong>
+      </div>
+      <div class="stat-card">
+        <small>Valeur du Stock</small>
+        <strong id="statStockVal">0 FCFA</strong>
+      </div>
+      <div class="stat-card">
+        <small>Crédits Clients</small>
+        <strong id="statDebts">0 FCFA</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Enregistrer une Vente Rapide</h2>
+      <select id="saleProduct"></select>
+      <input type="number" id="saleQty" placeholder="Quantité vendue" value="1" min="1" />
+      <select id="saleType">
+        <option value="cash">Paiement Comptant / Mobile Money</option>
+        <option value="credit">Vente à Crédit (Dette client)</option>
+      </select>
+      <input type="text" id="saleClient" placeholder="Nom du client (obligatoire si crédit)" />
+      <button class="btn-green" onclick="recordSale()">Valider la Vente</button>
+    </div>
+
+    <div class="card">
+      <h2>Dernières Ventes</h2>
+      <div id="salesList"></div>
+    </div>
+  </div>
+
+  <!-- Gestion du Stock -->
+  <div id="tab-stock" class="section">
+    <div class="card">
+      <h2>Ajouter un Produit au Stock</h2>
+      <input type="text" id="prodName" placeholder="Nom du produit (ex: Bazin Riche, Sac, Huile...)" />
+      <input type="number" id="prodBuy" placeholder="Prix d'achat unitaire (FCFA)" />
+      <input type="number" id="prodSell" placeholder="Prix de vente unitaire (FCFA)" />
+      <input type="number" id="prodQty" placeholder="Quantité en stock" />
+      <button onclick="addProduct()">Ajouter au Stock</button>
+    </div>
+    <div class="card">
+      <h2>Inventaire Actuel</h2>
+      <div id="stockList"></div>
+    </div>
+  </div>
+
+  <!-- Crédits / Dettes -->
+  <div id="tab-debts" class="section">
+    <div class="card">
+      <h2>Suivi des Crédits Clients</h2>
+      <div id="debtsList"></div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="switchTab('dash', this)">Caisse</button>
+  <button onclick="switchTab('stock', this)">Stock</button>
+  <button onclick="switchTab('debts', this)">Crédits</button>
+</nav>
+
+<!-- Écran de verrouillage Abonnement -->
+<div id="lockScreen" class="overlay">
+  <div class="box-modal">
+    <h2 style="color:#f59e0b; margin-top:0;">Abonnement Expiré</h2>
+    <p style="font-size:0.9rem; color:#cbd5e1;">
+      Votre période d'utilisation est terminée. Pour renouveler votre licence et continuer à gérer votre boutique :
+    </p>
+    <p style="font-size:0.85rem; margin:8px 0;">1. Envoyez votre Code Client par WhatsApp :</p>
+    <div class="device-code" id="displayDeviceId"></div>
+    <p style="font-size:0.85rem; color:#10b981; font-weight:bold;">
+      WhatsApp / Mobile Money : +226 78-01-83-25<br/>
+      (Tarif : 3 000 FCFA / mois ou 25 000 FCFA / an)
+    </p>
+    <input type="text" id="activationInput" placeholder="Entrez votre clé d'activation ici" style="text-align:center; text-transform:uppercase;" />
+    <button class="btn-green" onclick="activateLicense()">Activer l'Application</button>
+    <button style="background:#334155; font-size:0.8rem;" onclick="openAdminFromLock()">Accès Propriétaire</button>
+  </div>
+</div>
+
+<!-- Générateur Secret Admin (Pour vous uniquement) -->
+<div id="adminModal" class="overlay">
+  <div class="box-modal">
+    <h2 style="color:#38bdf8; margin-top:0;">Générateur de Clés (Admin)</h2>
+    <p style="font-size:0.8rem; color:#94a3b8;">Saisissez le Code Client reçu par WhatsApp :</p>
+    <input type="text" id="adminTargetId" placeholder="Ex: BC-4829" style="text-transform:uppercase;" />
+    <select id="adminDuration">
+      <option value="30">30 Jours (1 Mois)</option>
+      <option value="90">90 Jours (3 Mois)</option>
+      <option value="365">365 Jours (1 An)</option>
+    </select>
+    <button class="btn-green" onclick="generateClientKey()">Générer la Clé</button>
+    <div class="device-code" id="generatedKeyOutput" style="color:#10b981; font-size:1rem;">---</div>
+    <button class="btn-danger" onclick="document.getElementById('adminModal').classList.remove('show')">Fermer</button>
+  </div>
+</div>
+
+<script>
+  // --- SÉCURITÉ & LICENCE ---
+  const SECRET_SALT = "EBM_OUAGA_2026_PRO"; // Clé secrète interne
+
+  function getDeviceId() {
+    let id = localStorage.getItem("bc_device_id");
+    if (!id) {
+      id = "BC-" + Math.floor(1000 + Math.random() * 9000);
+      localStorage.setItem("bc_device_id", id);
+    }
+    return id;
+  }
+
+  function computeSignature(deviceId, days) {
+    const raw = deviceId.trim().toUpperCase() + "|" + days + "|" + SECRET_SALT;
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+      hash |= 0;
+    }
+    return Math.abs(hash).toString(36).toUpperCase().slice(0, 6);
+  }
+
+  function checkSubscription() {
+    const deviceId = getDeviceId();
+    document.getElementById("displayDeviceId").textContent = deviceId;
+
+    let expiry = localStorage.getItem("bc_expiry");
+    if (!expiry) {
+      // 7 jours d'essai gratuit à la première installation
+      expiry = Date.now() + (7 * 24 * 60 * 60 * 1000);
+      localStorage.setItem("bc_expiry", expiry);
+    }
+
+    const remainingDays = Math.ceil((Number(expiry) - Date.now()) / (1000 * 60 * 60 * 24));
+    const badge = document.getElementById("subStatus");
+
+    if (remainingDays <= 0) {
+      badge.textContent = "Expiré";
+      badge.classList.add("exp");
+      document.getElementById("lockScreen").classList.add("show");
+    } else {
+      badge.textContent = remainingDays + " j restants";
+      badge.classList.remove("exp");
+      document.getElementById("lockScreen").classList.remove("show");
+    }
+  }
+
+  function activateLicense() {
+    const input = document.getElementById("activationInput").value.trim().toUpperCase();
+    // Format attendu : DUREE-SIGNATURE (ex: 30-A9F4K2)
+    const parts = input.split("-");
+    if (parts.length !== 2) return alert("Format de clé invalide.");
+
+    const days = parseInt(parts[0], 10);
+    const sig = parts[1];
+    const expected = computeSignature(getDeviceId(), days);
+
+    if (sig === expected && [30, 90, 365].includes(days)) {
+      const currentExpiry = Math.max(Date.now(), Number(localStorage.getItem("bc_expiry") || 0));
+      const newExpiry = currentExpiry + (days * 24 * 60 * 60 * 1000);
+      localStorage.setItem("bc_expiry", newExpiry);
+      alert("Licence activée avec succès pour " + days + " jours !");
+      document.getElementById("activationInput").value = "";
+      checkSubscription();
+    } else {
+      alert("Clé incorrecte ou non valide pour cet appareil.");
+    }
+  }
+
+  // Accès Admin secret : 5 clics rapides sur le titre "BoutiCash Pro"
+  let titleClicks = 0;
+  document.getElementById("appTitle").addEventListener("click", () => {
+    titleClicks++;
+    if (titleClicks >= 5) {
+      titleClicks = 0;
+      openAdminFromLock();
+    }
+    setTimeout(() => { titleClicks = 0; }, 2500);
+  });
+
+  function openAdminFromLock() {
+    const pin = prompt("Code PIN Propriétaire :");
+    if (pin === "2026") { // Vous pouvez changer ce code PIN
+      document.getElementById("adminModal").classList.add("show");
+    } else if (pin !== null) {
+      alert("PIN incorrect.");
+    }
+  }
+
+  function generateClientKey() {
+    const targetId = document.getElementById("adminTargetId").value.trim().toUpperCase();
+    const days = document.getElementById("adminDuration").value;
+    if (!targetId) return alert("Entrez le Code Client.");
+    const sig = computeSignature(targetId, days);
+    document.getElementById("generatedKeyOutput").textContent = days + "-" + sig;
+  }
+
+  // --- GESTION COMMERCIALE ---
+  let products = JSON.parse(localStorage.getItem("bc_products") || "[]");
+  let sales = JSON.parse(localStorage.getItem("bc_sales") || "[]");
+
+  function saveAll() {
+    localStorage.setItem("bc_products", JSON.stringify(products));
+    localStorage.setItem("bc_sales", JSON.stringify(sales));
+    renderAll();
+  }
+
+  function addProduct() {
+    const name = document.getElementById("prodName").value.trim();
+    const buy = Number(document.getElementById("prodBuy").value);
+    const sell = Number(document.getElementById("prodSell").value);
+    const qty = Number(document.getElementById("prodQty").value);
+
+    if (!name || sell <= 0 || qty < 0) return alert("Veuillez remplir correctement les champs.");
+    products.push({ id: Date.now(), name, buy, sell, qty });
+    document.getElementById("prodName").value = "";
+    document.getElementById("prodBuy").value = "";
+    document.getElementById("prodSell").value = "";
+    document.getElementById("prodQty").value = "";
+    saveAll();
+  }
+
+  function recordSale() {
+    const prodId = Number(document.getElementById("saleProduct").value);
+    const qty = Number(document.getElementById("saleQty").value);
+    const type = document.getElementById("saleType").value;
+    const client = document.getElementById("saleClient").value.trim() || "Client comptoir";
+
+    const prod = products.find(p => p.id === prodId);
+    if (!prod) return alert("Ajoutez d'abord un produit dans l'onglet Stock.");
+    if (qty <= 0 || prod.qty < qty) return alert("Stock insuffisant.");
+    if (type === "credit" && client === "Client comptoir") return alert("Indiquez le nom du client pour une vente à crédit.");
+
+    prod.qty -= qty;
+    const total = prod.sell * qty;
+    const profit = (prod.sell - prod.buy) * qty;
+
+    sales.unshift({
+      id: Date.now(),
+      date: new Date().toLocaleDateString("fr-FR"),
+      prodName: prod.name,
+      qty,
+      total,
+      profit,
+      type,
+      client,
+      paid: type === "cash"
+    });
+
+    document.getElementById("saleQty").value = 1;
+    document.getElementById("saleClient").value = "";
+    saveAll();
+  }
+
+  function settleDebt(saleId) {
+    const sale = sales.find(s => s.id === saleId);
+    if (sale) {
+      sale.paid = true;
+      saveAll();
+    }
+  }
+
+  function deleteProduct(id) {
+    if (confirm("Supprimer ce produit ?")) {
+      products = products.filter(p => p.id !== id);
+      saveAll();
+    }
+  }
+
+  function renderAll() {
+    const today = new Date().toLocaleDateString("fr-FR");
+    let salesToday = 0, profitToday = 0, stockVal = 0, debtsTotal = 0;
+
+    products.forEach(p => { stockVal += p.buy * p.qty; });
+    sales.forEach(s => {
+      if (s.date === today) {
+        salesToday += s.total;
+        profitToday += s.profit;
+      }
+      if (!s.paid) debtsTotal += s.total;
+    });
+
+    document.getElementById("statSalesToday").textContent = salesToday.toLocaleString() + " FCFA";
+    document.getElementById("statProfitToday").textContent = profitToday.toLocaleString() + " FCFA";
+    document.getElementById("statStockVal").textContent = stockVal.toLocaleString() + " FCFA";
+    document.getElementById("statDebts").textContent = debtsTotal.toLocaleString() + " FCFA";
+
+    // Select produits
+    const select = document.getElementById("saleProduct");
+    select.innerHTML = products.map(p =>
+      `<option value="${p.id}">${p.name} (${p.sell.toLocaleString()} FCFA - Stock: ${p.qty})</option>`
+    ).join("");
+
+    // Liste stock
+    document.getElementById("stockList").innerHTML = products.length ? products.map(p => `
+      <div class="item-row">
+        <div class="item-info">
+          <strong>${p.name} (Stock: ${p.qty})</strong>
+          <small>Achat: ${p.buy} | Vente: ${p.sell} FCFA</small>
+        </div>
+        <button class="btn-danger btn-sm" onclick="deleteProduct(${p.id})">Suppr.</button>
+      </div>
+    `).join("") : "<small>Aucun produit enregistré.</small>";
+
+    // Liste ventes
+    document.getElementById("salesList").innerHTML = sales.slice(0, 15).map(s => `
+      <div class="item-row">
+        <div class="item-info">
+          <strong>${s.prodName} x${s.qty} — ${s.total.toLocaleString()} FCFA</strong>
+          <small>${s.date} • ${s.client} (${s.paid ? "Payé" : "À crédit"})</small>
+        </div>
+      </div>
+    `).join("") || "<small>Aucune vente enregistrée.</small>";
+
+    // Liste crédits
+    const unpaid = sales.filter(s => !s.paid);
+    document.getElementById("debtsList").innerHTML = unpaid.length ? unpaid.map(s => `
+      <div class="item-row">
+        <div class="item-info">
+          <strong>${s.client} — ${s.total.toLocaleString()} FCFA</strong>
+          <small>${s.prodName} (x${s.qty}) du ${s.date}</small>
+        </div>
+        <button class="btn-green btn-sm" onclick="settleDebt(${s.id})">Encaisser</button>
+      </div>
+    `).join("") : "<small>Aucun crédit en cours.</small>";
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  checkSubscription();
+  renderAll();
+</script>
+</body>
+</html>

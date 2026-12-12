@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>BoutiCash Pro - Gestion de Boutique</title>
+  <title>BoutiCash Pro - Gestion Commerciale</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
   <style>
     :root {
       --primary: #0f172a;
       --accent: #10b981;
+      --gold: #d97706;
       --danger: #ef4444;
       --warning: #f59e0b;
       --bg: #f1f5f9;
@@ -17,90 +19,118 @@
       --text: #1e293b;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
     header {
-      background: var(--primary); color: #fff; padding: 16px;
+      background: var(--primary); color: #fff; padding: 14px 16px;
       display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.18);
     }
-    header h1 { margin: 0; font-size: 1.2rem; user-select: none; cursor: pointer; }
-    .badge-sub { font-size: 0.75rem; background: var(--accent); padding: 4px 8px; border-radius: 12px; font-weight: bold; }
+    .header-title { user-select: none; cursor: pointer; }
+    .header-title h1 { margin: 0; font-size: 1.15rem; }
+    .header-title small { color: #94a3b8; font-size: 0.75rem; display: block; }
+    .badge-sub { font-size: 0.72rem; background: var(--accent); padding: 4px 10px; border-radius: 12px; font-weight: bold; white-space: nowrap; }
     .badge-sub.exp { background: var(--danger); }
 
-    .container { padding: 14px; max-width: 600px; margin: auto; }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .container { padding: 12px; max-width: 650px; margin: auto; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .stat-card {
-      background: var(--card); padding: 14px; border-radius: 12px;
+      background: var(--card); padding: 12px; border-radius: 12px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
     .stat-card small { color: #64748b; font-size: 0.75rem; display: block; }
-    .stat-card strong { font-size: 1.15rem; color: var(--primary); margin-top: 4px; display: block; }
+    .stat-card strong { font-size: 1.05rem; color: var(--primary); margin-top: 4px; display: block; }
     .stat-card.profit strong { color: var(--accent); }
 
     .card {
-      background: var(--card); padding: 16px; border-radius: 12px;
+      background: var(--card); padding: 15px; border-radius: 12px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 14px;
     }
-    h2 { margin: 0 0 12px 0; font-size: 1rem; color: var(--primary); }
-    input, select, button {
-      width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px;
-      border: 1px solid #cbd5e1; font-size: 0.95rem;
+    h2 { margin: 0 0 12px 0; font-size: 1rem; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 0.78rem; color: #475569; margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea, button {
+      width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 8px;
+      border: 1px solid #cbd5e1; font-size: 0.92rem;
     }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 10px; margin: 4px 0 14px 0;
+      background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer;
+    }
+    .checkbox-row span { font-size: 0.85rem; color: var(--primary); font-weight: 600; }
+
     button {
       background: var(--primary); color: #fff; border: none; font-weight: bold; cursor: pointer;
     }
     button.btn-green { background: var(--accent); }
+    button.btn-gold { background: var(--gold); }
     button.btn-danger { background: var(--danger); }
+    button.btn-outline { background: #e2e8f0; color: var(--primary); }
     button:active { opacity: 0.85; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .item-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid #e2e8f0;
+      padding: 10px 0; border-bottom: 1px solid #e2e8f0; gap: 8px;
     }
     .item-row:last-child { border-bottom: none; }
-    .item-info strong { display: block; font-size: 0.95rem; }
-    .item-info small { color: #64748b; font-size: 0.8rem; }
-    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.8rem; margin: 0 0 0 6px; }
+    .item-info { flex: 1; }
+    .item-info strong { display: block; font-size: 0.92rem; }
+    .item-info small { color: #64748b; font-size: 0.78rem; display: block; }
+    .low-stock { color: var(--danger); font-weight: bold; }
+
+    .actions-inline { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .btn-sm { width: auto; padding: 6px 9px; font-size: 0.78rem; margin: 0; }
 
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      display: flex; border-top: 1px solid #cbd5e1; z-index: 10;
+      display: flex; border-top: 1px solid #cbd5e1; z-index: 20;
     }
     nav button {
       flex: 1; background: none; color: #64748b; margin: 0; border-radius: 0;
-      padding: 12px 4px; font-size: 0.8rem;
+      padding: 11px 2px; font-size: 0.74rem;
     }
     nav button.active { color: var(--primary); border-top: 3px solid var(--accent); font-weight: 700; }
 
     .section { display: none; }
     .section.active { display: block; }
 
-    /* Écran de verrouillage Abonnement */
+    .quote-draft-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px; margin-bottom: 10px;
+    }
+
+    /* Écrans modaux */
     .overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.96); color: #fff;
       display: none; flex-direction: column; justify-content: center; align-items: center;
-      padding: 24px; z-index: 100; text-align: center;
+      padding: 20px; z-index: 100; text-align: center; overflow-y: auto;
     }
     .overlay.show { display: flex; }
     .box-modal {
-      background: #1e293b; padding: 20px; border-radius: 14px; width: 100%; max-width: 400px;
+      background: #1e293b; padding: 20px; border-radius: 14px; width: 100%; max-width: 420px;
       border: 1px solid #334155;
     }
     .device-code {
       background: #0f172a; padding: 10px; border-radius: 8px; font-family: monospace;
-      font-size: 1.2rem; color: #38bdf8; letter-spacing: 2px; margin: 10px 0;
+      font-size: 1.15rem; color: #38bdf8; letter-spacing: 2px; margin: 10px 0;
     }
   </style>
 </head>
 <body>
 
 <header>
-  <h1 id="appTitle">BoutiCash Pro</h1>
+  <div class="header-title" id="appTitle">
+    <h1 id="headerShopName">BoutiCash Pro</h1>
+    <small id="headerShopSub">Gestion de Boutique & Caisse</small>
+  </div>
   <span id="subStatus" class="badge-sub">Essai actif</span>
 </header>
 
 <div class="container">
-  <!-- Tableau de bord -->
+  <!-- ONGLET 1 : CAISSE & VENTES -->
   <div id="tab-dash" class="section active">
     <div class="stats-grid">
       <div class="stat-card">
@@ -112,7 +142,7 @@
         <strong id="statProfitToday">0 FCFA</strong>
       </div>
       <div class="stat-card">
-        <small>Valeur du Stock</small>
+        <small>Valeur Stock (Achat)</small>
         <strong id="statStockVal">0 FCFA</strong>
       </div>
       <div class="stat-card">
@@ -122,13 +152,22 @@
     </div>
 
     <div class="card">
-      <h2>Enregistrer une Vente Rapide</h2>
+      <h2>Enregistrer une Vente</h2>
+      <label>Produit</label>
       <select id="saleProduct"></select>
-      <input type="number" id="saleQty" placeholder="Quantité vendue" value="1" min="1" />
-      <select id="saleType">
-        <option value="cash">Paiement Comptant / Mobile Money</option>
-        <option value="credit">Vente à Crédit (Dette client)</option>
-      </select>
+      <div class="row-2">
+        <div>
+          <label>Quantité</label>
+          <input type="number" id="saleQty" value="1" min="1" />
+        </div>
+        <div>
+          <label>Mode de paiement</label>
+          <select id="saleType">
+            <option value="cash">Comptant / Mobile Money</option>
+            <option value="credit">À Crédit (Dette)</option>
+          </select>
+        </div>
+      </div>
       <input type="text" id="saleClient" placeholder="Nom du client (obligatoire si crédit)" />
       <button class="btn-green" onclick="recordSale()">Valider la Vente</button>
     </div>
@@ -139,41 +178,135 @@
     </div>
   </div>
 
-  <!-- Gestion du Stock -->
+  <!-- ONGLET 2 : DEVIS / PROFORMA -->
+  <div id="tab-quotes" class="section">
+    <div class="card">
+      <h2>Créer un Devis / Proforma</h2>
+      <input type="text" id="quoteClient" placeholder="Nom du client ou entreprise" />
+      <input type="tel" id="quotePhone" placeholder="Téléphone client (ex: 70000000)" />
+
+      <label>Ajouter un article au devis</label>
+      <select id="quoteProductSelect" onchange="fillQuotePrice()"></select>
+      <div class="row-2">
+        <input type="number" id="quoteItemQty" placeholder="Quantité" value="1" min="1" />
+        <input type="number" id="quoteItemPrice" placeholder="Prix unitaire (FCFA)" />
+      </div>
+      <button class="btn-outline" onclick="addQuoteLine()">+ Ajouter la ligne au devis</button>
+
+      <div class="quote-draft-box">
+        <strong style="font-size:0.85rem;">Articles du devis en cours :</strong>
+        <div id="quoteDraftLines" style="margin-top:6px;"><small>Aucun article ajouté.</small></div>
+        <div style="text-align:right; margin-top:8px; font-weight:bold; color:var(--primary);">
+          Total Devis : <span id="quoteDraftTotal">0</span> FCFA
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="quoteShowTaxId" />
+        <span>Afficher mon IFU / RCCM sur ce devis</span>
+      </label>
+
+      <button class="btn-gold" onclick="saveQuote()">Enregistrer le Devis</button>
+    </div>
+
+    <div class="card">
+      <h2>Devis Enregistrés</h2>
+      <div id="quotesList"></div>
+    </div>
+  </div>
+
+  <!-- ONGLET 3 : INVENTAIRE & STOCK -->
   <div id="tab-stock" class="section">
     <div class="card">
-      <h2>Ajouter un Produit au Stock</h2>
-      <input type="text" id="prodName" placeholder="Nom du produit (ex: Bazin Riche, Sac, Huile...)" />
-      <input type="number" id="prodBuy" placeholder="Prix d'achat unitaire (FCFA)" />
-      <input type="number" id="prodSell" placeholder="Prix de vente unitaire (FCFA)" />
-      <input type="number" id="prodQty" placeholder="Quantité en stock" />
-      <button onclick="addProduct()">Ajouter au Stock</button>
+      <h2>Ajouter un Produit</h2>
+      <input type="text" id="prodName" placeholder="Nom du produit (ex: Bazin Riche, Pneu, Sac...)" />
+      <div class="row-2">
+        <input type="number" id="prodBuy" placeholder="Prix d'achat (FCFA)" />
+        <input type="number" id="prodSell" placeholder="Prix de vente (FCFA)" />
+      </div>
+      <div class="row-2">
+        <input type="number" id="prodQty" placeholder="Quantité en stock" />
+        <input type="text" id="prodCat" placeholder="Catégorie (optionnel)" />
+      </div>
+      <button onclick="addProduct()">Ajouter à l'Inventaire</button>
     </div>
+
     <div class="card">
-      <h2>Inventaire Actuel</h2>
+      <h2>
+        <span>Inventaire Complet</span>
+        <small id="inventoryCountBadge" style="color:#64748b; font-weight:normal;">0 articles</small>
+      </h2>
+      <input type="text" id="searchInventory" placeholder="Rechercher un produit dans l'inventaire..." oninput="renderAll()" />
+      <div style="font-size:0.8rem; color:#475569; margin-bottom:8px;">
+        Valeur marchande (vente) : <strong id="statStockSellVal">0 FCFA</strong>
+      </div>
       <div id="stockList"></div>
     </div>
   </div>
 
-  <!-- Crédits / Dettes -->
+  <!-- ONGLET 4 : CRÉDITS CLIENTS -->
   <div id="tab-debts" class="section">
     <div class="card">
       <h2>Suivi des Crédits Clients</h2>
       <div id="debtsList"></div>
     </div>
   </div>
+
+  <!-- ONGLET 5 : MA BOUTIQUE (PARAMÈTRES) -->
+  <div id="tab-shop" class="section">
+    <div class="card">
+      <h2>Informations de ma Boutique</h2>
+      <p style="font-size:0.8rem; color:#64748b; margin-top:0;">
+        Renseignez les coordonnées de votre entreprise. Vous pouvez activer ou désactiver l'affichage de l'IFU/RCCM sur vos documents.
+      </p>
+      <label>Nom de la Boutique / Entreprise</label>
+      <input type="text" id="shopName" placeholder="Ex: EZI BUSINESS MULTI-SERVICES" />
+
+      <label>Activité / Slogan</label>
+      <input type="text" id="shopActivity" placeholder="Ex: Vente de tissus, pièces auto & marchandises" />
+
+      <label>Téléphone / WhatsApp</label>
+      <input type="tel" id="shopPhone" placeholder="Ex: +226 78 01 83 25" />
+
+      <label>Adresse / Ville / Marché</label>
+      <input type="text" id="shopAddress" placeholder="Ex: Grand Marché Rood-Woko, Ouagadougou" />
+
+      <label>N° IFU / RCCM (optionnel)</label>
+      <input type="text" id="shopTaxId" placeholder="Ex: IFU 00123456X / RCCM BF OUA 2026..." />
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="shopShowTaxId" />
+        <span>Afficher l'IFU / RCCM par défaut sur les devis et reçus</span>
+      </label>
+
+      <label>Message de pied de reçu / devis</label>
+      <input type="text" id="shopFooter" placeholder="Ex: Merci pour votre confiance !" />
+
+      <button class="btn-green" onclick="saveShopInfo()">Enregistrer ma Boutique</button>
+    </div>
+
+    <div class="card">
+      <h2>Sauvegarde & Licence</h2>
+      <p style="font-size:0.82rem; color:#475569;">
+        Code Client de cet appareil : <strong id="shopPageDeviceId"></strong>
+      </p>
+      <button class="btn-outline" onclick="exportBackup()">Exporter une sauvegarde (JSON)</button>
+    </div>
+  </div>
 </div>
 
 <nav>
   <button class="active" onclick="switchTab('dash', this)">Caisse</button>
-  <button onclick="switchTab('stock', this)">Stock</button>
+  <button onclick="switchTab('quotes', this)">Devis</button>
+  <button onclick="switchTab('stock', this)">Inventaire</button>
   <button onclick="switchTab('debts', this)">Crédits</button>
+  <button onclick="switchTab('shop', this)">Boutique</button>
 </nav>
 
 <!-- Écran de verrouillage Abonnement -->
 <div id="lockScreen" class="overlay">
   <div class="box-modal">
-    <h2 style="color:#f59e0b; margin-top:0;">Abonnement Expiré</h2>
+    <h2 style="color:#f59e0b; margin-top:0; justify-content:center;">Abonnement Expiré</h2>
     <p style="font-size:0.9rem; color:#cbd5e1;">
       Votre période d'utilisation est terminée. Pour renouveler votre licence et continuer à gérer votre boutique :
     </p>
@@ -189,10 +322,10 @@
   </div>
 </div>
 
-<!-- Générateur Secret Admin (Pour vous uniquement) -->
+<!-- Générateur Secret Admin -->
 <div id="adminModal" class="overlay">
   <div class="box-modal">
-    <h2 style="color:#38bdf8; margin-top:0;">Générateur de Clés (Admin)</h2>
+    <h2 style="color:#38bdf8; margin-top:0; justify-content:center;">Générateur de Clés (Admin)</h2>
     <p style="font-size:0.8rem; color:#94a3b8;">Saisissez le Code Client reçu par WhatsApp :</p>
     <input type="text" id="adminTargetId" placeholder="Ex: BC-4829" style="text-transform:uppercase;" />
     <select id="adminDuration">
@@ -208,7 +341,7 @@
 
 <script>
   // --- SÉCURITÉ & LICENCE ---
-  const SECRET_SALT = "EBM_OUAGA_2026_PRO"; // Clé secrète interne
+  const SECRET_SALT = "EBM_OUAGA_2026_PRO";
 
   function getDeviceId() {
     let id = localStorage.getItem("bc_device_id");
@@ -232,10 +365,10 @@
   function checkSubscription() {
     const deviceId = getDeviceId();
     document.getElementById("displayDeviceId").textContent = deviceId;
+    document.getElementById("shopPageDeviceId").textContent = deviceId;
 
     let expiry = localStorage.getItem("bc_expiry");
     if (!expiry) {
-      // 7 jours d'essai gratuit à la première installation
       expiry = Date.now() + (7 * 24 * 60 * 60 * 1000);
       localStorage.setItem("bc_expiry", expiry);
     }
@@ -256,7 +389,6 @@
 
   function activateLicense() {
     const input = document.getElementById("activationInput").value.trim().toUpperCase();
-    // Format attendu : DUREE-SIGNATURE (ex: 30-A9F4K2)
     const parts = input.split("-");
     if (parts.length !== 2) return alert("Format de clé invalide.");
 
@@ -276,7 +408,6 @@
     }
   }
 
-  // Accès Admin secret : 5 clics rapides sur le titre "BoutiCash Pro"
   let titleClicks = 0;
   document.getElementById("appTitle").addEventListener("click", () => {
     titleClicks++;
@@ -289,7 +420,7 @@
 
   function openAdminFromLock() {
     const pin = prompt("Code PIN Propriétaire :");
-    if (pin === "2026") { // Vous pouvez changer ce code PIN
+    if (pin === "2026") {
       document.getElementById("adminModal").classList.add("show");
     } else if (pin !== null) {
       alert("PIN incorrect.");
@@ -304,31 +435,83 @@
     document.getElementById("generatedKeyOutput").textContent = days + "-" + sig;
   }
 
-  // --- GESTION COMMERCIALE ---
+  // --- DONNÉES DE L'APPLICATION ---
   let products = JSON.parse(localStorage.getItem("bc_products") || "[]");
   let sales = JSON.parse(localStorage.getItem("bc_sales") || "[]");
+  let quotes = JSON.parse(localStorage.getItem("bc_quotes") || "[]");
+  let shopInfo = JSON.parse(localStorage.getItem("bc_shop_info") || "{}");
+  let currentQuoteItems = [];
 
   function saveAll() {
     localStorage.setItem("bc_products", JSON.stringify(products));
     localStorage.setItem("bc_sales", JSON.stringify(sales));
+    localStorage.setItem("bc_quotes", JSON.stringify(quotes));
     renderAll();
   }
 
+  // --- PROFIL BOUTIQUE ---
+  function loadShopInfo() {
+    document.getElementById("shopName").value = shopInfo.name || "";
+    document.getElementById("shopActivity").value = shopInfo.activity || "";
+    document.getElementById("shopPhone").value = shopInfo.phone || "";
+    document.getElementById("shopAddress").value = shopInfo.address || "";
+    document.getElementById("shopTaxId").value = shopInfo.taxId || "";
+    document.getElementById("shopShowTaxId").checked = !!shopInfo.showTaxId;
+    document.getElementById("quoteShowTaxId").checked = !!shopInfo.showTaxId;
+    document.getElementById("shopFooter").value = shopInfo.footer || "Merci pour votre confiance !";
+
+    document.getElementById("headerShopName").textContent = shopInfo.name || "BoutiCash Pro";
+    document.getElementById("headerShopSub").textContent = shopInfo.address || shopInfo.phone || "Gestion de Boutique & Caisse";
+  }
+
+  function saveShopInfo() {
+    shopInfo = {
+      name: document.getElementById("shopName").value.trim(),
+      activity: document.getElementById("shopActivity").value.trim(),
+      phone: document.getElementById("shopPhone").value.trim(),
+      address: document.getElementById("shopAddress").value.trim(),
+      taxId: document.getElementById("shopTaxId").value.trim(),
+      showTaxId: document.getElementById("shopShowTaxId").checked,
+      footer: document.getElementById("shopFooter").value.trim()
+    };
+    localStorage.setItem("bc_shop_info", JSON.stringify(shopInfo));
+    loadShopInfo();
+    alert("Informations de la boutique enregistrées !");
+  }
+
+  // --- INVENTAIRE & STOCK ---
   function addProduct() {
     const name = document.getElementById("prodName").value.trim();
-    const buy = Number(document.getElementById("prodBuy").value);
+    const buy = Number(document.getElementById("prodBuy").value) || 0;
     const sell = Number(document.getElementById("prodSell").value);
     const qty = Number(document.getElementById("prodQty").value);
+    const cat = document.getElementById("prodCat").value.trim();
 
-    if (!name || sell <= 0 || qty < 0) return alert("Veuillez remplir correctement les champs.");
-    products.push({ id: Date.now(), name, buy, sell, qty });
+    if (!name || sell <= 0 || qty < 0) return alert("Indiquez au moins le nom, le prix de vente et la quantité.");
+    products.push({ id: Date.now(), name, buy, sell, qty, cat });
     document.getElementById("prodName").value = "";
     document.getElementById("prodBuy").value = "";
     document.getElementById("prodSell").value = "";
     document.getElementById("prodQty").value = "";
+    document.getElementById("prodCat").value = "";
     saveAll();
   }
 
+  function adjustStock(id, delta) {
+    const prod = products.find(p => p.id === id);
+    if (!prod) return;
+    prod.qty = Math.max(0, prod.qty + delta);
+    saveAll();
+  }
+
+  function deleteProduct(id) {
+    if (confirm("Supprimer ce produit de l'inventaire ?")) {
+      products = products.filter(p => p.id !== id);
+      saveAll();
+    }
+  }
+
+  // --- VENTES & REÇUS ---
   function recordSale() {
     const prodId = Number(document.getElementById("saleProduct").value);
     const qty = Number(document.getElementById("saleQty").value);
@@ -336,8 +519,8 @@
     const client = document.getElementById("saleClient").value.trim() || "Client comptoir";
 
     const prod = products.find(p => p.id === prodId);
-    if (!prod) return alert("Ajoutez d'abord un produit dans l'onglet Stock.");
-    if (qty <= 0 || prod.qty < qty) return alert("Stock insuffisant.");
+    if (!prod) return alert("Ajoutez d'abord un produit dans l'onglet Inventaire.");
+    if (qty <= 0 || prod.qty < qty) return alert("Stock insuffisant (" + prod.qty + " disponible).");
     if (type === "credit" && client === "Client comptoir") return alert("Indiquez le nom du client pour une vente à crédit.");
 
     prod.qty -= qty;
@@ -361,6 +544,28 @@
     saveAll();
   }
 
+  function shareReceiptWhatsApp(saleId) {
+    const s = sales.find(x => x.id === saleId);
+    if (!s) return;
+    const includeTax = shopInfo.showTaxId && shopInfo.taxId;
+    const header = `*${(shopInfo.name || "BOUTICASH PRO").toUpperCase()}*\n` +
+      (shopInfo.phone ? `Tél : ${shopInfo.phone}\n` : "") +
+      (shopInfo.address ? `${shopInfo.address}\n` : "") +
+      (includeTax ? `${shopInfo.taxId}\n` : "");
+
+    const msg = `${header}------------------------\n` +
+      `*REÇU DE VENTE*\n` +
+      `Date : ${s.date}\n` +
+      `Client : ${s.client}\n` +
+      `Article : ${s.prodName} (x${s.qty})\n` +
+      `*TOTAL : ${s.total.toLocaleString()} FCFA*\n` +
+      `Statut : ${s.paid ? "Payé" : "À crédit"}\n` +
+      `------------------------\n` +
+      `${shopInfo.footer || "Merci pour votre confiance !"}`;
+
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  }
+
   function settleDebt(saleId) {
     const sale = sales.find(s => s.id === saleId);
     if (sale) {
@@ -369,18 +574,161 @@
     }
   }
 
-  function deleteProduct(id) {
-    if (confirm("Supprimer ce produit ?")) {
-      products = products.filter(p => p.id !== id);
+  // --- DEVIS / PROFORMA ---
+  function fillQuotePrice() {
+    const prodId = Number(document.getElementById("quoteProductSelect").value);
+    const prod = products.find(p => p.id === prodId);
+    if (prod) {
+      document.getElementById("quoteItemPrice").value = prod.sell;
+    }
+  }
+
+  function addQuoteLine() {
+    const prodId = Number(document.getElementById("quoteProductSelect").value);
+    const prod = products.find(p => p.id === prodId);
+    const qty = Number(document.getElementById("quoteItemQty").value) || 1;
+    const price = Number(document.getElementById("quoteItemPrice").value) || 0;
+
+    if (!prod || qty <= 0 || price <= 0) return alert("Sélectionnez un produit, une quantité et un prix.");
+    currentQuoteItems.push({ prodId: prod.id, name: prod.name, qty, price, subtotal: qty * price });
+    document.getElementById("quoteItemQty").value = 1;
+    renderQuoteDraft();
+  }
+
+  function removeQuoteLine(idx) {
+    currentQuoteItems.splice(idx, 1);
+    renderQuoteDraft();
+  }
+
+  function renderQuoteDraft() {
+    const box = document.getElementById("quoteDraftLines");
+    let total = 0;
+    if (!currentQuoteItems.length) {
+      box.innerHTML = "<small>Aucun article ajouté.</small>";
+    } else {
+      box.innerHTML = currentQuoteItems.map((item, idx) => {
+        total += item.subtotal;
+        return `<div class="item-row" style="padding:4px 0;">
+          <small><strong>${item.name}</strong> x${item.qty} (${item.subtotal.toLocaleString()} F)</small>
+          <button class="btn-danger btn-sm" onclick="removeQuoteLine(${idx})">X</button>
+        </div>`;
+      }).join("");
+    }
+    document.getElementById("quoteDraftTotal").textContent = total.toLocaleString();
+  }
+
+  function saveQuote() {
+    const client = document.getElementById("quoteClient").value.trim();
+    const phone = document.getElementById("quotePhone").value.trim();
+    const showTaxId = document.getElementById("quoteShowTaxId").checked;
+    if (!client) return alert("Indiquez le nom du client pour le devis.");
+    if (!currentQuoteItems.length) return alert("Ajoutez au moins un article au devis.");
+
+    const total = currentQuoteItems.reduce((sum, i) => sum + i.subtotal, 0);
+    quotes.unshift({
+      id: Date.now(),
+      number: "DEV-" + String(quotes.length + 1).padStart(3, "0"),
+      date: new Date().toLocaleDateString("fr-FR"),
+      client,
+      phone,
+      showTaxId,
+      items: [...currentQuoteItems],
+      total,
+      converted: false
+    });
+
+    currentQuoteItems = [];
+    document.getElementById("quoteClient").value = "";
+    document.getElementById("quotePhone").value = "";
+    document.getElementById("quoteShowTaxId").checked = !!shopInfo.showTaxId;
+    renderQuoteDraft();
+    saveAll();
+    alert("Devis enregistré avec succès !");
+  }
+
+  function shareQuoteWhatsApp(quoteId) {
+    const q = quotes.find(x => x.id === quoteId);
+    if (!q) return;
+    const includeTax = (q.showTaxId !== undefined ? q.showTaxId : shopInfo.showTaxId) && shopInfo.taxId;
+    const header = `*${(shopInfo.name || "BOUTICASH PRO").toUpperCase()}*\n` +
+      (shopInfo.activity ? `_${shopInfo.activity}_\n` : "") +
+      (shopInfo.phone ? `Tél : ${shopInfo.phone}\n` : "") +
+      (shopInfo.address ? `${shopInfo.address}\n` : "") +
+      (includeTax ? `${shopInfo.taxId}\n` : "");
+
+    const lines = q.items.map(i => `• ${i.name} (x${i.qty}) : ${i.subtotal.toLocaleString()} FCFA`).join("\n");
+
+    const msg = `${header}========================\n` +
+      `*FACTURE PROFORMA / DEVIS N° ${q.number}*\n` +
+      `Date : ${q.date}\n` +
+      `Client : ${q.client}\n` +
+      `------------------------\n` +
+      `${lines}\n` +
+      `------------------------\n` +
+      `*MONTANT TOTAL : ${q.total.toLocaleString()} FCFA*\n` +
+      `========================\n` +
+      `${shopInfo.footer || "Merci pour votre confiance !"}`;
+
+    const cleanPhone = q.phone ? q.phone.replace(/\D/g, "") : "";
+    const url = cleanPhone
+      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  }
+
+  function convertQuoteToSale(quoteId) {
+    const q = quotes.find(x => x.id === quoteId);
+    if (!q || q.converted) return;
+    if (!confirm("Convertir ce devis en vente encaissée et déduire le stock ?")) return;
+
+    q.items.forEach(item => {
+      const prod = products.find(p => p.id === item.prodId);
+      const buyPrice = prod ? prod.buy : 0;
+      if (prod) prod.qty = Math.max(0, prod.qty - item.qty);
+
+      sales.unshift({
+        id: Date.now() + Math.random(),
+        date: new Date().toLocaleDateString("fr-FR"),
+        prodName: item.name,
+        qty: item.qty,
+        total: item.subtotal,
+        profit: (item.price - buyPrice) * item.qty,
+        type: "cash",
+        client: q.client,
+        paid: true
+      });
+    });
+
+    q.converted = true;
+    saveAll();
+    alert("Devis validé et transformé en vente !");
+  }
+
+  function deleteQuote(id) {
+    if (confirm("Supprimer ce devis ?")) {
+      quotes = quotes.filter(q => q.id !== id);
       saveAll();
     }
   }
 
+  function exportBackup() {
+    const data = JSON.stringify({ shopInfo, products, sales, quotes }, null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "sauvegarde_bouticash_" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+  }
+
+  // --- AFFICHAGE GLOBAL ---
   function renderAll() {
     const today = new Date().toLocaleDateString("fr-FR");
-    let salesToday = 0, profitToday = 0, stockVal = 0, debtsTotal = 0;
+    let salesToday = 0, profitToday = 0, stockBuyVal = 0, stockSellVal = 0, debtsTotal = 0;
 
-    products.forEach(p => { stockVal += p.buy * p.qty; });
+    products.forEach(p => {
+      stockBuyVal += p.buy * p.qty;
+      stockSellVal += p.sell * p.qty;
+    });
     sales.forEach(s => {
       if (s.date === today) {
         salesToday += s.total;
@@ -391,37 +739,65 @@
 
     document.getElementById("statSalesToday").textContent = salesToday.toLocaleString() + " FCFA";
     document.getElementById("statProfitToday").textContent = profitToday.toLocaleString() + " FCFA";
-    document.getElementById("statStockVal").textContent = stockVal.toLocaleString() + " FCFA";
+    document.getElementById("statStockVal").textContent = stockBuyVal.toLocaleString() + " FCFA";
+    document.getElementById("statStockSellVal").textContent = stockSellVal.toLocaleString() + " FCFA";
     document.getElementById("statDebts").textContent = debtsTotal.toLocaleString() + " FCFA";
+    document.getElementById("inventoryCountBadge").textContent = products.length + " article(s)";
 
-    // Select produits
-    const select = document.getElementById("saleProduct");
-    select.innerHTML = products.map(p =>
-      `<option value="${p.id}">${p.name} (${p.sell.toLocaleString()} FCFA - Stock: ${p.qty})</option>`
-    ).join("");
+    const optionsHtml = products.length
+      ? products.map(p => `<option value="${p.id}">${p.name} (${p.sell.toLocaleString()} F • Stock: ${p.qty})</option>`).join("")
+      : `<option value="">-- Ajoutez un produit dans Inventaire --</option>`;
 
-    // Liste stock
-    document.getElementById("stockList").innerHTML = products.length ? products.map(p => `
+    document.getElementById("saleProduct").innerHTML = optionsHtml;
+    document.getElementById("quoteProductSelect").innerHTML = optionsHtml;
+    if (products.length && !document.getElementById("quoteItemPrice").value) {
+      fillQuotePrice();
+    }
+
+    const search = (document.getElementById("searchInventory").value || "").toLowerCase();
+    const filteredProds = products.filter(p =>
+      p.name.toLowerCase().includes(search) || (p.cat && p.cat.toLowerCase().includes(search))
+    );
+
+    document.getElementById("stockList").innerHTML = filteredProds.length ? filteredProds.map(p => `
       <div class="item-row">
         <div class="item-info">
-          <strong>${p.name} (Stock: ${p.qty})</strong>
-          <small>Achat: ${p.buy} | Vente: ${p.sell} FCFA</small>
+          <strong>${p.name} ${p.cat ? `<small style="display:inline;color:#0284c7;">[${p.cat}]</small>` : ""}</strong>
+          <small class="${p.qty <= 3 ? "low-stock" : ""}">Stock : ${p.qty} ${p.qty <= 3 ? "(Stock faible !)" : ""}</small>
+          <small>Achat: ${p.buy.toLocaleString()} F | Vente: ${p.sell.toLocaleString()} F</small>
         </div>
-        <button class="btn-danger btn-sm" onclick="deleteProduct(${p.id})">Suppr.</button>
+        <div class="actions-inline">
+          <button class="btn-outline btn-sm" onclick="adjustStock(${p.id}, -1)">-1</button>
+          <button class="btn-green btn-sm" onclick="adjustStock(${p.id}, 1)">+1</button>
+          <button class="btn-danger btn-sm" onclick="deleteProduct(${p.id})">Suppr</button>
+        </div>
       </div>
-    `).join("") : "<small>Aucun produit enregistré.</small>";
+    `).join("") : "<small>Aucun produit trouvé.</small>";
 
-    // Liste ventes
     document.getElementById("salesList").innerHTML = sales.slice(0, 15).map(s => `
       <div class="item-row">
         <div class="item-info">
           <strong>${s.prodName} x${s.qty} — ${s.total.toLocaleString()} FCFA</strong>
           <small>${s.date} • ${s.client} (${s.paid ? "Payé" : "À crédit"})</small>
         </div>
+        <button class="btn-green btn-sm" onclick="shareReceiptWhatsApp(${s.id})">Reçu WA</button>
       </div>
     `).join("") || "<small>Aucune vente enregistrée.</small>";
 
-    // Liste crédits
+    document.getElementById("quotesList").innerHTML = quotes.length ? quotes.map(q => `
+      <div class="item-row">
+        <div class="item-info">
+          <strong>${q.number} — ${q.client} (${q.total.toLocaleString()} FCFA)</strong>
+          <small>${q.date} • ${q.items.length} article(s) • ${q.converted ? "✅ Validé en vente" : "En attente"}</small>
+        </div>
+        <div class="actions-inline">
+          <button class="btn-outline btn-sm" onclick="shareQuoteWhatsApp(${q.id})">WhatsApp</button>
+          ${!q.converted ? `<button class="btn-green btn-sm" onclick="convertQuoteToSale(${q.id})">Encaisser</button>` : ""}
+          <button class="btn-danger btn-sm" onclick="deleteQuote(${q.id})">X</button>
+        </div>
+      </div>
+    `).join("") : "<small>Aucun devis enregistré.</small>";
+
     const unpaid = sales.filter(s => !s.paid);
     document.getElementById("debtsList").innerHTML = unpaid.length ? unpaid.map(s => `
       <div class="item-row">
@@ -442,6 +818,7 @@
   }
 
   checkSubscription();
+  loadShopInfo();
   renderAll();
 </script>
 </body>
